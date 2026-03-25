@@ -1,0 +1,43 @@
+%%  Optional Packages for the LuaLaTeX accessible PDF build path.
+%%  This file is intended for StudentName-dissertation-accessible.tex.
+
+\ifLuaTeX\else
+  \PackageError{optional-accessible}{This build requires LuaLaTeX}{Use lualatex for the accessible ETD build.}
+\fi
+
+%% Keep the accessible path close to standard document structure. Decorative
+%% chapter/contents styling stays in the legacy path because it is less
+%% reliable with current tagged-PDF support.
+
+%%----------------------------------------------------------------------------%%
+%% Hyperref package creates PDF metadata and hyperlinks in Table of Contents
+%%  and citations.  Based on feedback from the NCSU thesis editor,
+%%  the links are not visually distinct from normal text.
+\usepackage[
+  pdfauthor={Change author in optional-accessible.tex},
+  pdftitle={Change title in optional-accessible.tex},
+  pdfcreator={LuaLaTeX},
+  pdfsubject={NC State ETD Dissertation},
+  pdfkeywords={change key words in optional-accessible.tex},
+  unicode=true,
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  filecolor=black,
+  urlcolor=black,
+]{hyperref}
+\usepackage{bookmark}
+
+%% -------------------------------------------------------------------------- %%
+%% Microtype - LuaLaTeX supports microtype for protrusion/expansion.
+\usepackage{microtype}
+
+%%----------------------------------------------------------------------------%%
+%% Fonts. unicode-math is recommended for accessible math tagging.
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Pagella Math}

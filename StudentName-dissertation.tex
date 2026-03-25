@@ -1,3 +1,6 @@
+\newif\ifncsuaccessible
+\ncsuaccessiblefalse
+
 \documentclass[12pt,          % font size: 11pt or 12pt
                phd,           % degree:    ms or phd
                onehalfspacing % spacing: onehalfspacing or doublespacing
@@ -13,6 +16,7 @@
 \usepackage{xcolor}
 \usepackage{lipsum}    % filler text
 \usepackage{longtable}
+\usepackage{iftex}
 %\usepackage{subfig}    % composite figures
 \usepackage{natbib}    % ability to use citet,citep
 %\usepackage{fancyhdr}  % creates headers
@@ -58,7 +62,7 @@
 %%    your document are available in the file optional.tex 
 %%    (For example, hyperlinks, fancy chapter headings, and fonts)
 %% To use these options, uncomment the next line and see optional.tex
-\include{optional}
+\input{optional}
 %solve bug from fancyhdr in optional
 %http://nw360.blogspot.com/2006/11/latex-headheight-is-too-small.html
 %\setlength{\headheight}{26.94345pt} % corrected error in Overleaf
@@ -124,6 +128,17 @@
 \newcommand{\eref}[1]{Eq.~\ref{#1}}
 \newcommand{\fref}[1]{Fig.~\ref{#1}}
 \newcommand{\tref}[1]{Table~\ref{#1}}
+\newcommand{\ncsuincludegraphics}[3][]{%
+  \includegraphics[#1]{#3}%
+}
+\newcommand{\ncsuartifactgraphics}[2][]{%
+  \includegraphics[#1]{#2}%
+}
+\newcommand{\ncsuactualtextgraphics}[3][]{%
+  \includegraphics[#1]{#3}%
+}
+\newcommand{\ncsutableheaderrows}[1]{}
+\newcommand{\ncsupresentationtable}{}
 
 %%---------------------------------------------------------------------------%%
 \begin{document}

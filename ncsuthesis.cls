@@ -44,13 +44,16 @@
 \ExecuteOptions{phd,onehalfspacing} % the default option is <phd, onehalfspacing>
 \ProcessOptions
 \LoadClass[openany,oneside,titlepage,letterpaper]{book}
+\newcommand{\ncsu@ifaccessibleTF}[2]{%
+  \@ifundefined{ifncsuaccessible}{#2}{\ifncsuaccessible #1\else #2\fi}%
+}
 
 \RequirePackage{setspace}
 \RequirePackage{hyphenat}
 \RequirePackage{nolbreaks}
 \RequirePackage{ifthen}
 \RequirePackage{sectsty}
-\RequirePackage{tocloft}
+\ncsu@ifaccessibleTF{}{\RequirePackage{tocloft}}
 \RequirePackage{graphicx}
 \RequirePackage[nottoc]{tocbibind} % includes lof, lot, refs in toc
 \RequirePackage{calc}
@@ -74,7 +77,10 @@
 %%  to footskip.  Footskip is measured from the top of the bottom margin.
 %%  (See geometry package documentation, note that includefoot option is used.)
 \ncsu@defaultspacing
-% \newlength{\ncsu@footskip}
+%% Keep the existing text block unchanged and only move the page number
+%% to the 0.5in footer position required by the current ETD guidance.
+\newlength{\ncsu@footskip}
+\setlength{\ncsu@footskip}{0.5in}
 % \setlength{\ncsu@footskip}{\ncsu@capitalheight}
 % \addtolength{\ncsu@footskip}{2\baselineskip}
 % \addtolength{\ncsu@footskip}{0.5in}  % A little extra space to ensure there
@@ -88,6 +94,7 @@
 
 % January 2023 Update - Just set all margins to 1in
 \usepackage[margin=1in]{geometry}
+\setlength{\footskip}{\ncsu@footskip}
 
 
 %% -------------------------------------------------------------------------- %%
@@ -179,17 +186,34 @@
 \newlength{\ncsu@afterschapbeforeleadingsep}
 \AtBeginDocument{% at begin doc is necessary since fncychap
                  %  redefines \@makeschapterhead
-    \renewcommand{\@makeschapterhead}[1]{%
-        % Measure the leading here (which depends on the current line spacing),
-        % and adjust the spacing accordingly between the baseline of the
-        % heading and the top of capital letters on the first line.
-        \setlength{\ncsu@leading}{\baselineskip-\ncsu@capitalheight}%
-        \setlength{\ncsu@afterschapbeforeleadingsep}%
-                  {\ncsu@afterschapsep-\ncsu@leading}%
-        {\noindent\centering%
-          {\ncsu@headingformat #1}%
-          \par\nobreak%
-          \vspace{\ncsu@afterschapbeforeleadingsep}}%
+    \@ifundefined{ifncsuaccessible}{%
+        \renewcommand{\@makeschapterhead}[1]{%
+            % Measure the leading here (which depends on the current line spacing),
+            % and adjust the spacing accordingly between the baseline of the
+            % heading and the top of capital letters on the first line.
+            \setlength{\ncsu@leading}{\baselineskip-\ncsu@capitalheight}%
+            \setlength{\ncsu@afterschapbeforeleadingsep}%
+                      {\ncsu@afterschapsep-\ncsu@leading}%
+            {\noindent\centering%
+              {\ncsu@headingformat #1}%
+              \par\nobreak%
+              \vspace{\ncsu@afterschapbeforeleadingsep}}%
+        }
+    }{%
+        \ifncsuaccessible\else
+            \renewcommand{\@makeschapterhead}[1]{%
+                % Measure the leading here (which depends on the current line spacing),
+                % and adjust the spacing accordingly between the baseline of the
+                % heading and the top of capital letters on the first line.
+                \setlength{\ncsu@leading}{\baselineskip-\ncsu@capitalheight}%
+                \setlength{\ncsu@afterschapbeforeleadingsep}%
+                          {\ncsu@afterschapsep-\ncsu@leading}%
+                {\noindent\centering%
+                  {\ncsu@headingformat #1}%
+                  \par\nobreak%
+                  \vspace{\ncsu@afterschapbeforeleadingsep}}%
+            }
+        \fi
     }
 }
 
@@ -314,14 +338,14 @@
    A dissertation submitted to the Graduate Faculty of\\
    North Carolina State University\\
    in partial fulfillment of the\\
-   requirements for the Degree of\\
+   requirements for the degree of\\
    Doctor of Philosophy
  }{} % end ifthenels phd
  \ifthenelse{\equal{\ncsu@thesistype}{ms}}{
    A thesis submitted to the Graduate Faculty of\\
    North Carolina State University\\
    in partial fulfillment of the\\
-   requirements for the Degree of\\
+   requirements for the degree of\\
    Master of Science
  }{} % end ifthenels phd
 }
@@ -469,10 +493,24 @@
 {\ncsu@dedbioack{\acknowledgementstitle}}
 {\clearpage}
 
+%%  Authorship Statement
+\newcommand{\authorshipstatementtitle}{Authorship Statement}
+\newenvironment{authorshipstatement}
+{\ncsu@dedbioack{\authorshipstatementtitle}}
+{\clearpage}
+
 %% -------------------------------------------------------------------------- %%
 %% -------------------------  Table of Contents ----------------------------- %%
 %% -------------------------------------------------------------------------- %%
 \renewcommand{\contentsname}{Table of Contents}
+\ncsu@ifaccessibleTF{
+\newcommand{\thesistableofcontents}{%
+    \singlespacing%
+    \tableofcontents%
+    \clearpage%
+    \ncsu@defaultspacing%
+}
+}{
 \settowidth{\cftchapnumwidth}{\textbf{Chapter 00}}
 \renewcommand{\cftchappresnum}{Chapter }
 \renewcommand{\cftchapleader}{\cftdotfill{\cftsecdotsep}}
@@ -491,8 +529,17 @@
 %\renewcommand{\cftaftertoctitle}{\hfill}
 \renewcommand{\cfttoctitlefont}{\hspace*{\fill}\ncsu@headingformat}
 \renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+}
 
 \renewcommand{\listfigurename}{List of Figures}
+\ncsu@ifaccessibleTF{
+\newcommand{\thesislistoffigures}{%
+    \singlespacing%
+    \listoffigures%
+    \clearpage%
+    \ncsu@defaultspacing%
+}
+}{
 \settowidth{\cftfignumwidth}{Figure 00.00}
 \renewcommand{\cftfigpresnum}{Figure }
 \newcommand{\thesislistoffigures}{%
@@ -507,8 +554,17 @@
 }
 \renewcommand{\cftloftitlefont}{\hfill\ncsu@headingformat}
 \renewcommand{\cftafterloftitle}{\hfill}
+}
 
 \renewcommand{\listtablename}{List of Tables}
+\ncsu@ifaccessibleTF{
+\newcommand{\thesislistoftables}{%
+    \singlespacing%
+    \listoftables%
+    \clearpage%
+    \ncsu@defaultspacing%
+}
+}{
 \settowidth{\cfttabnumwidth}{Table 00.00}
 \renewcommand{\cfttabpresnum}{Table }
 \newcommand{\thesislistoftables}{%
@@ -523,6 +579,7 @@
 }
 \renewcommand{\cftlottitlefont}{\hfill\ncsu@headingformat}
 \renewcommand{\cftafterlottitle}{\hfill}
+}
 
 %% -------------------------------------------------------------------------- %%
 %% ------------------------- Landscape Pages  ------------------------------- %%
@@ -672,6 +729,7 @@
 
     \chapter*{\ncsu@appendixheader} %% insert 'Appendix' titlepage
     \addcontentsline{toc}{chapter}{\ncsu@appendixheader}
+    \ncsu@ifaccessibleTF{}{%
     %% Adding "Appendix" before letter in TOC
     %%  We must change the width of the box which the appendix letter is set in
     %%  and add the "Appendix " before the letter.  See tocloft documentation.
@@ -685,6 +743,7 @@
         \protect\setlength{\protect\cftsecindent}{\protect\cftsubsecindent}
         \protect\addtolength{\protect\cftsubsecindent}{\cftsecnumwidth}
         \protect\setcounter{tocdepth}{\c@ncsu@appendixtocdepth}
+    }
     }
     \clearpage
     \ncsu@appendix %% call internal \appendix macro
